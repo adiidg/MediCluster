@@ -1,0 +1,57 @@
+// Custom glowing text & logo animation styles
+@keyframes logoGlow {
+
+    0%,
+    100% {
+        filter: drop-shadow(0 0 5px #34d399aa) drop-shadow(0 0 10px #34d39966);
+    }
+
+    50% {
+        filter: drop-shadow(0 0 10px #34d399) drop-shadow(0 0 20px #34d399aa) drop-shadow(0 0 30px #34d39966);
+    }
+}
+
+.logo-glow {
+    animation: logoGlow 2.5s infinite alternate ease-in-out;
+}
+
+@keyframes textGlow {
+
+    0%,
+    100% {
+        color: #34d399; // emerald-400
+        text-shadow:
+            0 0 7px #34d399,
+            0 0 14px #34d399,
+            0 0 28px #10b98199,
+            0 0 42px #10b98166;
+    }
+
+    50% {
+        color: #a7f3d0; // emerald-200
+        text-shadow:
+            0 0 28px #34d399,
+            0 0 42px #34d399cc,
+            0 0 56px #10b98199,
+            0 0 70px #10b98166;
+    }
+}
+
+.text-glow {
+    animation: textGlow 2.5s infinite alternate ease-in-out;
+    padding-left: 0.5rem;
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.animate-fade-in {
+    animation: fade-in 1.5s ease-in;
+}

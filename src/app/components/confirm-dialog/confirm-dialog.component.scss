@@ -1,0 +1,12 @@
+/* We use a shared animation for all dialogs */
+@keyframes enter {
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+:host ::ng-deep .animate-enter {
+    transform: scale(0.95);
+    animation: enter 0.2s ease-out forwards;
+}

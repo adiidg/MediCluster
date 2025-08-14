@@ -1,0 +1,105 @@
+<div class="space-y-8">
+
+    <!-- Stat Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div
+            class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 flex items-center gap-4 border border-gray-200 dark:border-gray-700">
+            <div class="p-3 bg-blue-100 dark:bg-blue-900/50 rounded-full">
+                <mat-icon class="text-blue-500">groups</mat-icon>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Users</p>
+                <p class="text-3xl font-bold text-gray-800 dark:text-gray-100">{{ allUsers().length }}</p>
+            </div>
+        </div>
+        <div
+            class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 flex items-center gap-4 border border-gray-200 dark:border-gray-700">
+            <div class="p-3 bg-yellow-100 dark:bg-yellow-900/50 rounded-full">
+                <mat-icon class="text-yellow-500">how_to_reg</mat-icon>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Pending Approvals</p>
+                <p class="text-3xl font-bold text-gray-800 dark:text-gray-100">{{ pendingApprovalsCount() }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Management Table -->
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+        <div
+            class="p-4 sm:p-6 border-b border-gray-200 dark:border-gray-700 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <h3 class="text-xl font-bold text-gray-800 dark:text-gray-100">User Management</h3>
+            <mat-form-field appearance="outline" class="w-full sm:w-64 !p-0">
+                <mat-label>Search Users</mat-label>
+                <input matInput #searchInput [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)"
+                    placeholder="Name, email, or role...">
+                <mat-icon matSuffix>search</mat-icon>
+            </mat-form-field>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-300">
+                    <tr>
+                        <th scope="col" class="px-6 py-3">User</th>
+                        <th scope="col" class="px-6 py-3">Role</th>
+                        <th scope="col" class="px-6 py-3">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (isLoading()) {
+                    <tr>
+                        <td colspan="3" class="text-center p-8">Loading users...</td>
+                    </tr>
+                    } @else if (error()) {
+                    <tr>
+                        <td colspan="3" class="text-center p-8 text-red-500">{{ error() }}</td>
+                    </tr>
+                    } @else if (filteredUsers().length === 0) {
+                    <tr>
+                        <td colspan="3" class="text-center p-8">No users found.</td>
+                    </tr>
+                    } @else {
+                    @for (user of filteredUsers(); track user.id) {
+                    <tr
+                        class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600/20">
+                        <th scope="row"
+                            class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white flex items-center gap-3">
+                            <img class="w-10 h-10 rounded-full object-cover"
+                                [src]="user.profileImage || 'assets/darkdefault.png'" alt="{{user.username}} avatar">
+                            <div>
+                                <p>{{ user.username }}</p>
+                                <p class="text-xs font-normal text-gray-500 dark:text-gray-400">{{ user.email }}</p>
+                            </div>
+                        </th>
+                        <td class="px-6 py-4">
+                            <mat-form-field appearance="outline" class="w-40 !p-0">
+                                <mat-select [value]="user.role" (selectionChange)="onRoleChange(user, $event.value)">
+                                    @for (role of availableRoles; track role) {
+                                    <mat-option [value]="role">{{ role }}</mat-option>
+                                    }
+                                </mat-select>
+                            </mat-form-field>
+                        </td>
+                        <td class="px-6 py-4">
+                            <mat-form-field appearance="outline" class="w-40 !p-0">
+                                <mat-select [value]="user.roleVerified"
+                                    (selectionChange)="onStatusChange(user, $event.value)">
+                                    @for (status of availableStatuses; track status) {
+                                    <mat-option [value]="status" [ngClass]="{
+                                                    'text-yellow-600 dark:text-yellow-400': status === 'Pending',
+                                                    'text-emerald-600 dark:text-emerald-400': status === 'Verified',
+                                                    'text-red-600 dark:text-red-400': status === 'Rejected'
+                                                }">{{ status }}</mat-option>
+                                    }
+                                </mat-select>
+                            </mat-form-field>
+                        </td>
+                    </tr>
+                    }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

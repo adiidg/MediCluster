@@ -1,0 +1,51 @@
+<div class="space-y-8">
+
+    <!-- Stat Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Valid Documents Card -->
+        <div
+            class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 flex items-center gap-4 border border-gray-200 dark:border-gray-700">
+            <div class="p-3 bg-emerald-100 dark:bg-emerald-900/50 rounded-full">
+                <mat-icon class="text-emerald-500">check_circle</mat-icon>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Valid Documents</p>
+                <p class="text-3xl font-bold text-gray-800 dark:text-gray-100">{{ validDocsCount() }}</p>
+            </div>
+        </div>
+
+        <!-- Pending Documents Card -->
+        <div
+            class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 flex items-center gap-4 border border-gray-200 dark:border-gray-700">
+            <div class="p-3 bg-yellow-100 dark:bg-yellow-900/50 rounded-full">
+                <mat-icon class="text-yellow-500">pending</mat-icon>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Pending Review</p>
+                <p class="text-3xl font-bold text-gray-800 dark:text-gray-100">{{ pendingDocsCount() }}</p>
+            </div>
+        </div>
+
+        <!-- Invalid/Rejected Documents Card -->
+        <div
+            class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 flex items-center gap-4 border border-gray-200 dark:border-gray-700">
+            <div class="p-3 bg-red-100 dark:bg-red-900/50 rounded-full">
+                <mat-icon class="text-red-500">cancel</mat-icon>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Rejected Documents</p>
+                <p class="text-3xl font-bold text-gray-800 dark:text-gray-100">{{ invalidDocsCount() }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- All My Documents List -->
+    @if (error()) {
+    <div class="p-4 bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-300 rounded-lg text-center">
+        {{ error() }}
+    </div>
+    } @else {
+    <app-document-list title="My Document History" [documents]="myDocuments()" [isLoading]="isLoading()">
+    </app-document-list>
+    }
+</div>

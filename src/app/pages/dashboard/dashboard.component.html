@@ -1,0 +1,77 @@
+@if (currentUser(); as user) {
+<mat-sidenav-container class="h-full w-full bg-gray-100 dark:bg-gray-900">
+
+    <!-- Sidebar (Sidenav) -->
+    <mat-sidenav #drawer
+        class="w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200"
+        [mode]="isHandset() ? 'over' : 'side'" [opened]="!isHandset()">
+        <!-- Logo in Sidebar -->
+        <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center gap-3">
+            <svg class="w-8 h-8 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2">
+                <path d="M4 11a9 9 0 0 1 9 9"></path>
+                <path d="M4 4a16 16 0 0 1 16 16"></path>
+                <circle cx="5" cy="19" r="1"></circle>
+            </svg>
+            <h1 class="text-xl font-bold">MediCluster AI</h1>
+        </div>
+        <!-- User Profile section in Sidebar -->
+        <div class="p-4 text-center border-b border-gray-200 dark:border-gray-700">
+            <img [src]="user.profileImage || 'assets/darkdefault.png'" alt="Profile Image"
+                class="w-24 h-24 rounded-full mx-auto object-cover border-4 border-emerald-500">
+            <p class="mt-2 font-semibold text-lg">{{ user.username }}</p>
+            <p class="text-sm text-emerald-500">{{ user.role }}</p>
+        </div>
+        <!-- Nav List -->
+        <mat-nav-list>
+            <a mat-list-item routerLink="/dashboard">
+                <mat-icon matListItemIcon>dashboard</mat-icon>
+                <span matListItemTitle>Dashboard</span>
+            </a>
+        </mat-nav-list>
+    </mat-sidenav>
+
+    <!-- Main Content Area -->
+    <mat-sidenav-content class="flex flex-col">
+        <!-- Top Toolbar -->
+        <mat-toolbar
+            class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200">
+            @if (isHandset()) {
+            <button mat-icon-button (click)="drawer.toggle()"
+                aria-label="Toggle sidenav"><mat-icon>menu</mat-icon></button>
+            }
+            <span class="flex-auto"></span>
+            <button mat-button (click)="onLogout()"><mat-icon>logout</mat-icon><span>Logout</span></button>
+        </mat-toolbar>
+
+        <!-- Page Content -->
+        <main class="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
+            <!-- Document Uploader (available to all roles) -->
+            <app-document-upload></app-document-upload>
+
+            <div class="my-8 border-t border-gray-200 dark:border-gray-700"></div>
+
+            <!-- ROLE-BASED DASHBOARD SWITCH -->
+            @switch (user.role) {
+            @case ('Patient') {
+            <app-patient-dashboard />
+            }
+            @case ('Staff') {
+            <app-staff-dashboard />
+            }
+            @case ('Doctor') {
+           <app-doctor-dashboard/>
+            }
+            @case ('Admin') {
+            <app-admin-dashboard />
+            }
+            @default {
+            <p>No dashboard has been configured for your user role.</p>
+            }
+            }
+        </main>
+    </mat-sidenav-content>
+</mat-sidenav-container>
+} @else {
+<app-buffer />
+}

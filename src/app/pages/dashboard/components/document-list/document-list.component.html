@@ -1,0 +1,76 @@
+<div class="bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 p-6">
+    <h3 class="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4">{{ title }}</h3>
+
+    <div class="space-y-4">
+        @if (isLoading) {
+        @for (item of [1, 2, 3]; track item) {
+        <div class="animate-pulse flex space-x-4 p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
+            <div class="rounded-full bg-gray-300 dark:bg-gray-600 h-10 w-10"></div>
+            <div class="flex-1 space-y-3 py-1">
+                <div class="h-3 bg-gray-300 dark:bg-gray-600 rounded"></div>
+                <div class="grid grid-cols-3 gap-4">
+                    <div class="h-2 bg-gray-300 dark:bg-gray-600 rounded col-span-2"></div>
+                    <div class="h-2 bg-gray-300 dark:bg-gray-600 rounded col-span-1"></div>
+                </div>
+            </div>
+        </div>
+        }
+        } @else if (documents.length === 0) {
+        <div class="text-center py-12 text-gray-500 dark:text-gray-400">
+            <mat-icon class="!w-16 !h-16 text-gray-300 dark:text-gray-600">folder_off</mat-icon>
+            <p class="mt-2 font-semibold">No documents found.</p>
+            <p class="text-sm">This list is currently empty.</p>
+        </div>
+        } @else {
+        @for (doc of documents; track doc.id) {
+        <div class="bg-gray-50 dark:bg-gray-800/50 p-4 rounded-lg border-l-4 transition-all hover:shadow-md"
+            [class]="getStatusStyle(doc.status).colorClass">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <!-- Left Side: File Info -->
+                <div class="flex items-center gap-4 flex-1 min-w-0">
+                    <mat-icon class="text-gray-500 dark:text-gray-400 flex-shrink-0">{{ getFileTypeIcon(doc.fileName)
+                        }}</mat-icon>
+                    <div class="flex-1 min-w-0">
+                        <p class="font-bold text-gray-800 dark:text-gray-100 truncate" [matTooltip]="doc.fileName">{{
+                            doc.fileName }}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Uploaded: {{ doc.uploadedAt | date:'short'
+                            }} by <span class="font-medium">{{ doc.uploaderRole }}</span></p>
+                    </div>
+                </div>
+
+                <!-- Right Side: Status and Actions -->
+                <div class="flex items-center gap-4 flex-shrink-0 self-end sm:self-center">
+                    <div class="flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-full"
+                        [ngClass]="getBadgeClass(doc.status)">
+                        <mat-icon class="!text-sm !w-4 !h-4">{{ getStatusStyle(doc.status).icon }}</mat-icon>
+                        <span>{{ doc.status }}</span>
+                    </div>
+
+                    <!-- NEW: Action Buttons Section -->
+                    @if(showVerifyAction || showRejectAction || showSignAction) {
+                    <div class="h-6 w-px bg-gray-300 dark:bg-gray-600"></div>
+                    <div class="flex items-center gap-1">
+                        @if(showSignAction) {
+                        <button mat-icon-button matTooltip="Sign Document" (click)="onSign(doc)">
+                            <mat-icon class="text-blue-500">edit_square</mat-icon>
+                        </button>
+                        }
+                        @if(showVerifyAction) {
+                        <button mat-icon-button matTooltip="Verify Document" (click)="onVerify(doc)">
+                            <mat-icon class="text-emerald-500">check_circle</mat-icon>
+                        </button>
+                        }
+                        @if(showRejectAction) {
+                        <button mat-icon-button matTooltip="Reject Document" (click)="onReject(doc)">
+                            <mat-icon class="text-red-500">cancel</mat-icon>
+                        </button>
+                        }
+                    </div>
+                    }
+                </div>
+            </div>
+        </div>
+        }
+        }
+    </div>
+</div>

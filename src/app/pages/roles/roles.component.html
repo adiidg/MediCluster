@@ -1,0 +1,78 @@
+<div class="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-800 p-4">
+    @if (currentUser(); as profile) {
+    <div
+        class="w-full max-w-lg bg-white dark:bg-gray-900 rounded-2xl shadow-xl p-6 sm:p-8 flex flex-col items-center relative">
+
+        <!-- Logout Button -->
+        <button (click)="onLogout()"
+            class="absolute top-4 right-4 p-2 text-gray-500 hover:text-red-600 rounded-full transition-colors"
+            aria-label="Logout">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+        </button>
+
+        <!-- Role Status Section -->
+        @if (profile.role) {
+        <div class="w-full text-center mb-6 border-b dark:border-gray-700 pb-6">
+            <h3 class="text-lg font-semibold text-emerald-600 dark:text-emerald-400 mb-3">Your Current Role</h3>
+            <div class="flex flex-col items-center">
+                <div class="flex items-center gap-3 mb-2">
+                    <span class="text-4xl">{{ userRoleEmoji() }}</span>
+                    <span class="text-2xl font-semibold text-gray-800 dark:text-white">{{ profile.role }}</span>
+                </div>
+
+                @switch (profile.roleVerified) {
+                @case ('Pending') {
+                <div class="mt-2 text-yellow-600 dark:text-yellow-400 font-medium">Under Verification</div>
+                <p class="text-gray-500 dark:text-gray-400 mt-2 text-sm text-center">An administrator will verify your
+                    role. You can update your selection below if needed.</p>
+                }
+                @case ('Verified') {
+                <div class="mt-2 text-green-600 dark:text-green-400 font-medium">Verified</div>
+                <p class="text-gray-500 dark:text-gray-400 mt-2 text-sm">Your role has been verified! You now have full
+                    access.</p>
+                <button routerLink="/dashboard"
+                    class="mt-4 px-6 py-2 bg-green-600 text-white rounded-lg font-semibold shadow hover:bg-green-700 transition">
+                    Go to Dashboard
+                </button>
+                }
+                @case ('Rejected') {
+                <div class="mt-2 text-red-600 dark:text-red-400 font-medium">Rejected</div>
+                <p class="text-gray-500 dark:text-gray-400 mt-2 text-sm text-center">Your role selection was not
+                    approved. Please select a new role and resubmit.</p>
+                }
+                }
+            </div>
+        </div>
+        }
+
+        <!-- Role Selection UI -->
+        @if (canChangeRole()) {
+        <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-6">
+            @if(profile.role) { Update Your Role } @else { Select Your Role }
+        </h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8 w-full">
+            @for (role of availableRoles; track role.name) {
+            <button (click)="selectRole(role.name)"
+                class="flex flex-col items-center p-4 rounded-xl shadow-md bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-emerald-500 hover:text-white transition-all transform hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500"
+                [class.ring-2]="selectedRole() === role.name" [class.ring-emerald-500]="selectedRole() === role.name"
+                [class.!bg-emerald-600]="selectedRole() === role.name"
+                [class.!text-white]="selectedRole() === role.name">
+                <span class="text-3xl sm:text-4xl mb-2">{{ role.emoji }}</span>
+                <span class="font-semibold text-sm sm:text-base text-center">{{ role.name }}</span>
+            </button>
+            }
+        </div>
+        <button (click)="onSubmit()" [disabled]="!selectedRole() || isSubmitting()"
+            class="w-full py-3 bg-emerald-600 text-white rounded-lg font-bold shadow hover:bg-emerald-700 transition disabled:bg-gray-400 disabled:cursor-not-allowed">
+            @if (isSubmitting()) { <span>Submitting...</span> } @else { <span>Submit Selection</span> }
+        </button>
+        }
+    </div>
+    } @else {
+    <!-- This shows briefly if the user lands here before their profile has loaded -->
+    <p>Loading user data...</p>
+    }
+</div>

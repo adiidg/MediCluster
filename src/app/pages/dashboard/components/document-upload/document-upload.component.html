@@ -1,0 +1,64 @@
+<div
+    class="bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 p-6 w-full max-w-2xl mx-auto">
+
+    <div class="text-center">
+        <h2 class="text-2xl font-bold text-gray-800 dark:text-gray-100">Upload Medical Document</h2>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">PDF, PNG, or JPG files only (Max 10MB)</p>
+    </div>
+
+    <div class="mt-6">
+        <!-- File Drop/Selection Area -->
+        <div
+            class="relative bg-gray-50 dark:bg-gray-700/50 rounded-lg p-6 flex flex-col items-center justify-center border-2 border-dashed border-gray-300 dark:border-gray-600">
+            <input type="file" id="file-upload-input" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                (change)="onFileSelected($event)" [disabled]="isUploading()" accept=".pdf,.png,.jpg,.jpeg">
+
+            @if (!selectedFile()) {
+            <div class="text-center">
+                <mat-icon class="!w-12 !h-12 text-gray-400">cloud_upload</mat-icon>
+                <p class="mt-2 font-semibold text-gray-600 dark:text-gray-300">
+                    <span class="text-emerald-500">Click to upload</span> or drag and drop
+                </p>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Select a file from your computer</p>
+            </div>
+            } @else {
+            <!-- File Preview -->
+            <div class="text-center">
+                <mat-icon class="!w-12 !h-12 text-emerald-500">check_circle</mat-icon>
+                <p class="mt-2 font-semibold text-gray-800 dark:text-gray-200 truncate max-w-xs">{{ selectedFile()?.name
+                    }}</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">{{ formatBytes(selectedFile()!.size) }}</p>
+            </div>
+            }
+        </div>
+
+        <!-- Error Message -->
+        @if(error()){
+        <div class="mt-4 text-sm text-red-600 dark:text-red-400 text-center">{{ error() }}</div>
+        }
+
+        <!-- Upload Progress -->
+        @if (isUploading()) {
+        <div class="mt-4">
+            <mat-progress-bar mode="determinate" [value]="uploadProgress()"></mat-progress-bar>
+            <div class="text-right text-sm font-medium text-gray-700 dark:text-gray-300 mt-1">{{
+                uploadProgress().toFixed(0) }}%</div>
+        </div>
+        }
+
+        <!-- Action Buttons -->
+        <div class="mt-6 flex justify-end gap-3">
+            @if (selectedFile() && !isUploading()) {
+            <button mat-stroked-button color="warn" (click)="reset()">Remove</button>
+            }
+            <button mat-flat-button color="primary" [disabled]="!selectedFile() || isUploading()"
+                (click)="uploadDocument()" class="bg-emerald-600 hover:bg-emerald-700 min-w-[120px]">
+                @if (!isUploading()) {
+                <span>Upload File</span>
+                } @else {
+                <span>Uploading...</span>
+                }
+            </button>
+        </div>
+    </div>
+</div>
